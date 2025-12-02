@@ -1,0 +1,22 @@
+{
+  "name": "namco-galaga-space-shooter",
+  "version": "1.0.0",
+  "description": "A Galaga-style space shooter game built with Phaser, Vite, and TypeScript",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["phaser", "game", "space-shooter", "galaga", "typescript"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.5",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.8"
+  },
+  "dependencies": {
+    "phaser": "^3.70.0"
+  }
+}
