@@ -12,6 +12,7 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
   private soundManager: SoundManager;
   private healthBar!: Phaser.GameObjects.Graphics;
   private healthBarBg!: Phaser.GameObjects.Graphics;
+  private healthLabel!: Phaser.GameObjects.Text;
   private direction: number = 1;
 
   constructor(scene: Phaser.Scene, x: number, y: number, soundManager: SoundManager) {
@@ -26,7 +27,14 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     scene.add.existing(this);
     scene.physics.add.existing(this);
 
-    this.body!.setSize(56, 56);
+    // Configure physics body with proper type casting
+    if (this.body) {
+      const body = this.body as Phaser.Physics.Arcade.Body;
+      body.setSize(56, 56);
+    } else {
+      console.error('Boss: Physics body was not created');
+    }
+    
     this.setVelocityX(BossConfig.speed);
 
     // Create health bar
@@ -58,14 +66,14 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
     this.updateHealthBar();
 
     // Boss label
-    const label = this.scene.add.text(x + barWidth / 2, y - 15, 'BOSS', {
+    this.healthLabel = this.scene.add.text(x + barWidth / 2, y - 15, 'BOSS', {
       fontSize: '16px',
       color: '#ff0000',
       fontStyle: 'bold',
     });
-    label.setOrigin(0.5);
-    label.setScrollFactor(0);
-    label.setDepth(100);
+    this.healthLabel.setOrigin(0.5);
+    this.healthLabel.setScrollFactor(0);
+    this.healthLabel.setDepth(100);
   }
 
   /**
@@ -169,8 +177,15 @@ export class Boss extends Phaser.Physics.Arcade.Sprite {
    * Destroy health bar
    */
   private destroyHealthBar(): void {
-    this.healthBar.destroy();
-    this.healthBarBg.destroy();
+    if (this.healthBar) {
+      this.healthBar.destroy();
+    }
+    if (this.healthBarBg) {
+      this.healthBarBg.destroy();
+    }
+    if (this.healthLabel) {
+      this.healthLabel.destroy();
+    }
   }
 
   /**

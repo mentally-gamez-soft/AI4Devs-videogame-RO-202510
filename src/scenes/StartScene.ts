@@ -74,9 +74,17 @@ export default class StartScene extends Phaser.Scene {
       repeat: -1,
     });
 
-    // Start game on any key press
-    this.input.keyboard!.on('keydown', () => {
-      this.scene.start(SceneKeys.GAME);
-    });
+    // Start game on any key press (safely check for keyboard availability)
+    if (this.input && this.input.keyboard) {
+      this.input.keyboard.on('keydown', () => {
+        this.scene.start(SceneKeys.GAME);
+      });
+    } else {
+      console.warn('StartScene: Keyboard not available (touch-only device detected)');
+      // Alternative: Add a click/tap handler for touch devices
+      this.input.once('pointerdown', () => {
+        this.scene.start(SceneKeys.GAME);
+      });
+    }
   }
 }

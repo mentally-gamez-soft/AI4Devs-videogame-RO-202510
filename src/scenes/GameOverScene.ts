@@ -80,16 +80,21 @@ export default class GameOverScene extends Phaser.Scene {
     });
     menuText.setOrigin(0.5);
 
-    // Handle input
-    const spaceKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-    const escKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
+    // Handle input (safely check for keyboard availability)
+    if (this.input && this.input.keyboard) {
+      const spaceKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+      const escKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.ESC);
 
-    spaceKey.on('down', () => {
-      this.scene.start(SceneKeys.GAME);
-    });
+      spaceKey.on('down', () => {
+        this.scene.start(SceneKeys.GAME);
+      });
 
-    escKey.on('down', () => {
-      this.scene.start(SceneKeys.START);
-    });
+      escKey.on('down', () => {
+        this.scene.start(SceneKeys.START);
+      });
+    } else {
+      console.warn('GameOverScene: Keyboard not available (touch-only device detected)');
+      // On touch devices, the scene can still be navigated via other means if needed
+    }
   }
 }

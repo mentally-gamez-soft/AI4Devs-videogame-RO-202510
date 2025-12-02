@@ -6,8 +6,8 @@ import { SoundManager } from '../utils/SoundManager';
  * Player ship class - handles player movement, shooting, and lives
  */
 export class Player extends Phaser.Physics.Arcade.Sprite {
-  private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
-  private fireKey!: Phaser.Input.Keyboard.Key;
+  private cursors: Phaser.Types.Input.Keyboard.CursorKeys | null = null;
+  private fireKey: Phaser.Input.Keyboard.Key | null = null;
   private lastFired: number = 0;
   public lives: number;
   private soundManager: SoundManager;
@@ -26,18 +26,31 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Configure physics body
     this.setCollideWorldBounds(true);
-    this.body!.setSize(24, 24);
+    
+    // Configure physics body with proper type casting
+    if (this.body) {
+      const body = this.body as Phaser.Physics.Arcade.Body;
+      body.setSize(24, 24);
+    } else {
+      console.error('Player: Physics body was not created');
+    }
 
     // Setup input
     this.setupInput();
   }
 
   /**
-   * Setup keyboard input
+   * Setup keyboard input (safely handles touch-only devices)
    */
   private setupInput(): void {
-    this.cursors = this.scene.input.keyboard!.createCursorKeys();
-    this.fireKey = this.scene.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    // Check if keyboard is available (won't exist on touch-only devices)
+    if (this.scene.input.keyboard) {
+      this.cursors = this.scene.input.keyboard.createCursorKeys();
+      this.fireKey = this.scene.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
+    } else {
+      console.warn('Player: Keyboard not available (touch-only device detected)');
+      // cursors and fireKey remain null - touch controls would be added here
+    }
   }
 
   /**
@@ -102,23 +115,27 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
    * Update player each frame
    */
   public update(): void {
-    // Handle horizontal movement
-    if (this.cursors.left.isDown) {
-      this.setVelocityX(-PlayerConfig.speed);
-    } else if (this.cursors.right.isDown) {
-      this.setVelocityX(PlayerConfig.speed);
-    } else {
-      this.setVelocityX(0);
-    }
+    // Only process keyboard input if available
+    if (this.cursors && this.fireKey) {
+      // Handle horizontal movement
+      if (this.cursors.left.isDown) {
+        this.setVelocityX(-PlayerConfig.speed);
+      } else if (this.cursors.right.isDown) {
+        this.setVelocityX(PlayerConfig.speed);
+      } else {
+        this.setVelocityX(0);
+      }
 
-    // Handle shooting
-    if (Phaser.Input.Keyboard.JustDown(this.fireKey)) {
-      const projectile = this.fire();
-      if (projectile) {
-        // Emit event for game scene to handle projectile
-        this.scene.events.emit('playerFire', projectile);
+      // Handle shooting
+      if (Phaser.Input.Keyboard.JustDown(this.fireKey)) {
+        const projectile = this.fire();
+        if (projectile) {
+          // Emit event for game scene to handle projectile
+          this.scene.events.emit('playerFire', projectile);
+        }
       }
     }
+    // TODO: Add touch/pointer controls for mobile devices
   }
 
   /**

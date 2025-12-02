@@ -22,7 +22,14 @@ export class NPCShip extends Phaser.Physics.Arcade.Sprite {
     scene.physics.add.existing(this);
 
     this.setCollideWorldBounds(true);
-    this.body!.setSize(24, 24);
+    
+    // Configure physics body with proper type casting
+    if (this.body) {
+      const body = this.body as Phaser.Physics.Arcade.Body;
+      body.setSize(24, 24);
+    } else {
+      console.error('NPCShip: Physics body was not created');
+    }
 
     // Entrance animation
     this.alpha = 0;

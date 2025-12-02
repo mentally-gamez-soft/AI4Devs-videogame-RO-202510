@@ -49,7 +49,14 @@ export default class GameScene extends Phaser.Scene {
 
   constructor() {
     super({ key: SceneKeys.GAME });
+    // gameState will be initialized in create() to ensure clean state on restarts
+    this.gameState = {} as GameState;
+  }
 
+  /**
+   * Reset game state for fresh start or restart
+   */
+  private resetGameState(): void {
     this.gameState = {
       score: 0,
       lives: PlayerConfig.lives,
@@ -62,6 +69,9 @@ export default class GameScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Reset game state for fresh start/restart
+    this.resetGameState();
+
     // Initialize sound manager
     this.soundManager = new SoundManager(this);
     this.soundManager.resume();
@@ -488,23 +498,26 @@ export default class GameScene extends Phaser.Scene {
 
   /**
    * Clean up projectiles that are off-screen
+   * Uses reverse iteration to safely destroy sprites without skipping elements
    */
   private cleanupProjectiles(): void {
-    // Player projectiles
-    this.playerProjectiles.getChildren().forEach((projectile) => {
-      const sprite = projectile as Phaser.Physics.Arcade.Sprite;
+    // Player projectiles - iterate in reverse to avoid skipping on removal
+    const playerChildren = this.playerProjectiles.getChildren();
+    for (let i = playerChildren.length - 1; i >= 0; i--) {
+      const sprite = playerChildren[i] as Phaser.Physics.Arcade.Sprite;
       if (sprite.y < -20) {
         sprite.destroy();
       }
-    });
+    }
 
-    // Enemy projectiles
-    this.enemyProjectiles.getChildren().forEach((projectile) => {
-      const sprite = projectile as Phaser.Physics.Arcade.Sprite;
+    // Enemy projectiles - iterate in reverse to avoid skipping on removal
+    const enemyChildren = this.enemyProjectiles.getChildren();
+    for (let i = enemyChildren.length - 1; i >= 0; i--) {
+      const sprite = enemyChildren[i] as Phaser.Physics.Arcade.Sprite;
       if (sprite.y > GameConfig.height + 20) {
         sprite.destroy();
       }
-    });
+    }
   }
 
   /**
